@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новогодняя игра</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--mut:#b9c6ff;--glass:rgba(11,17,58,.66);--line:rgba(255,255,255,.18);--gold:#ffd25e;--ok:#2fd27a;--bad:#ff5a6a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0a1038;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700}
+.bg{position:fixed;inset:0;background:#0a1038 url(bg.jpg) center/cover no-repeat;z-index:0}
+.shade{position:fixed;inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,10,40,.25),rgba(6,10,40,.35) 40%,rgba(6,10,40,.72))}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.wrap{position:relative;z-index:3;max-width:480px;margin:0 auto;padding:12px 14px calc(30px + env(safe-area-inset-bottom,0px))}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.top{padding:12px;display:flex;gap:12px;align-items:center}
+.ava{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ff6b6b,#ffd25e);display:grid;place-items:center;font-size:26px;border:2px solid #fff;flex:none}
+.who{flex:1;min-width:0}.name{font-weight:900;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mut{color:var(--mut);font-size:13px;font-weight:700}
+.xp{height:6px;border-radius:6px;background:rgba(255,255,255,.18);margin-top:6px;overflow:hidden}.xp i{display:block;height:100%;background:linear-gradient(90deg,#ffd25e,#ff9f43)}
+.cur{display:flex;gap:8px;margin:10px 0}.pill{flex:1;padding:10px 12px;font-size:20px;font-weight:900}.pill small{display:block;font-size:11px;color:var(--mut)}
+.row{display:flex;gap:8px;margin:8px 0}
+.btn{flex:1;padding:13px;border:0;border-radius:14px;font:inherit;font-size:15px;font-weight:900;color:#2b1600;background:linear-gradient(180deg,#ffe08a,#ffb830);cursor:pointer}
+.btn.alt{color:#fff;background:rgba(255,255,255,.14);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.shopbtn{width:100%;padding:16px;border:0;border-radius:20px;font:inherit;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(120deg,#2f6fed,#7b4dff);margin:6px 0;cursor:pointer;text-align:left}
+.shopbtn span{display:block;font-size:12px;font-weight:700;opacity:.9;margin-top:3px}
+.wheelcard{width:100%;margin:8px 0;padding:14px;display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,rgba(214,40,40,.85),rgba(255,159,67,.8));border:1px solid rgba(255,255,255,.35);border-radius:22px;cursor:pointer;color:#fff;font:inherit;text-align:left}
+.disc{width:74px;height:74px;border-radius:50%;flex:none;border:4px solid #fff;box-shadow:0 0 0 3px var(--gold)}
+h2{font-size:18px;font-weight:900;margin:18px 4px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{padding:12px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:block;width:100%}
+.card:active{transform:scale(.97)}
+.card .ic{font-size:28px;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.12);margin-bottom:8px}
+.card b{display:block;font-size:15px;font-weight:900}.card em{display:block;font-style:normal;color:var(--mut);font-size:12px;margin-top:2px}
+.logo{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;margin-bottom:8px;border:2px solid rgba(255,255,255,.7)}
+.price{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:999px;font-weight:900;font-size:13px;border:1.5px solid}
+.ok{color:var(--ok);border-color:var(--ok);background:rgba(47,210,122,.14)}.no{color:var(--bad);border-color:var(--bad);background:rgba(255,90,106,.14)}
+.status{padding:10px 12px;margin:8px 0;font-size:14px}
+.sheet{position:fixed;inset:0;z-index:10;display:none;align-items:flex-end;justify-content:center;background:rgba(3,6,26,.65)}.sheet.open{display:flex}
+.panel{width:100%;max-width:480px;max-height:86vh;overflow-y:auto;background:#101a52;border:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.panel h3{margin:0 0 6px;font-size:20px;font-weight:900}
+.plate{border-radius:14px;padding:12px;font-weight:900;margin:12px 0;border:1.5px solid}
+label{font-size:13px;color:var(--mut)}
+input{width:100%;margin:6px 0 14px;padding:13px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:16px}
+.link{display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font:inherit;cursor:pointer}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin:8px 0}
+.chip{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:#fff;color:#0b1240}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;padding:12px;margin:6px 0;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font:inherit;text-align:left;cursor:pointer}
+.item b{color:#7be0ff;white-space:nowrap}.item b.ask{color:var(--gold)}
+.res{min-height:44px;margin:12px 0;font-size:20px;text-align:center;font-weight:900}
+.odds div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);z-index:20;background:#fff;color:#0b1240;padding:10px 16px;border-radius:999px;font-weight:900;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+#lock{display:none;position:fixed;inset:0;z-index:30;background:#0a1038;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="shade"></div><canvas id="snow"></canvas>
+<div id="lock">Открой игру через бота в Telegram 🎄</div>
+<main class="wrap">
+  <section class="glass top"><div class="ava">🎅</div><div class="who"><div class="name" id="name">Игрок</div><div class="mut" id="prime"></div><div class="xp"><i id="xpbar" style="width:0"></i></div></div></section>
+  <div class="cur"><div class="glass pill">🪙 <span id="coins">0</span><small>монеты · для игр</small></div><div class="glass pill">💎 <span id="gems">0</span><small>кристаллы · колесо и призы</small></div></div>
+  <div class="row"><button class="btn" id="daily">🎁 Бонус дня</button><button class="btn alt" id="exch">💱 Обмен</button></div>
+
+  <button class="shopbtn" data-shop>🛒 Магазин донатов<span>Free Fire, PUBG, Telegram Stars и другое. Цены в сомони. Напиши админу и договорись</span></button>
+
+  <button class="wheelcard" data-wheel><div class="disc" id="miniwheel"></div><div><b style="font-size:19px">Колесо удачи</b><div class="mut" style="color:#fff" id="wsub"></div></div></button>
+  <div id="status"></div>
+
+  <h2>Игры</h2><div class="grid" id="games"></div>
+  <h2>Призы за кристаллы</h2><div class="grid" id="prizes"></div>
+  <button class="link" data-rules>📜 Правила</button>
+</main>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var tg=window.Telegram&&Telegram.WebApp; if(tg){tg.ready();tg.expand();}
+var S=null,rot=0,spinning=false;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(p){return p===null?"Спросить у админа":(p%1?p.toFixed(2).replace(".",","):p)+" смн"}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove("show")},2600)}
+var API_URL="https://script.google.com/macros/s/AKfycbyKlj8mH5_bfkOPA2PMao0y9d4cSxkrU6UkVNKxSfPYrpTL41jxZY7HsOruN-L6a_bO/exec",busy=false;
+function api(n,b){return fetch(API_URL,{method:"POST",redirect:"follow",body:JSON.stringify({action:n,data:b||{},init:tg?tg.initData:""})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error);return j})}
+function act(n,b){if(busy)return Promise.resolve(null);busy=true;document.body.style.cursor="progress";
+  return api(n,b).then(function(j){S=j.state;render();return j}).catch(function(e){toast(e.message==="Failed to fetch"?"Нет связи, попробуй ещё раз":e.message);return null}).then(function(r){busy=false;document.body.style.cursor="";return r})}
+function openSheet(h){$("panel").innerHTML=h;$("sheet").classList.add("open")}
+function closeSheet(){$("sheet").classList.remove("open")}
+var COLORS=["#d62828","#2a9d4a","#f4a300","#1e90e6","#e91e63","#7b4dff","#6b7280"];
+function discBg(){var n=S.wheel.length,s=100/n,a=[];for(var i=0;i<n;i++)a.push(COLORS[i%COLORS.length]+" "+(i*s)+"% "+((i+1)*s)+"%");return"conic-gradient("+a.join(",")+")"}
+var GAMES=[{k:"coin",i:"🪙",n:"Орёл или решка",t:"на удачу · шанс 30%"},{k:"slots",i:"🎰",n:"Слоты",t:"на удачу · шанс 30%"},
+ {i:"✊",n:"Камень, ножницы, бумага",t:"скоро"},{i:"🔢",n:"Угадай число",t:"скоро"},{i:"⚡",n:"Реакция",t:"скоро"},{i:"🧠",n:"Викторина",t:"скоро"},{i:"🃏",n:"Найди пару",t:"скоро"}];
+var LOGO={rb:["#e2231a","R"],ff:["#ff7a00","FF"],bs:["#e6a800","BS"],so:["#2f6fed","S2"]};
+var ST={pending:"🕓 Ожидает",new:"🕓 Ожидает",working:"🔧 В работе",done:"✅ Выдано",rejected:"❌ Отклонено"};
+
+function render(){
+  $("name").textContent=S.name||"Игрок";
+  $("prime").textContent="Прайм "+S.prime+(S.xp_to?" · опыт "+S.xp+"/"+S.xp_to:" · максимум");
+  $("xpbar").style.width=(S.xp_to?Math.min(100,(S.xp-S.xp_from)/(S.xp_to-S.xp_from)*100):100)+"%";
+  $("coins").textContent=S.coins;$("gems").textContent=S.gems+(S.frozen?" (+"+S.frozen+" заморожено)":"");
+  $("daily").textContent=S.daily_ready?"🎁 Бонус +"+S.daily_coins+" 🪙":"🎁 Бонус завтра";$("daily").disabled=!S.daily_ready;
+  $("miniwheel").style.background=discBg();
+  $("wsub").textContent=(S.free_spin?"Первая прокрутка бесплатно. ":"Прокрутка "+S.spin_cost+" 💎. ")+"Осталось "+S.spins_left+" из 7 сегодня";
+  var st="";if(S.req)st+='<div class="glass status">🎁 Приз: '+esc(S.req.prize)+' — '+ST[S.req.status]+(S.req.note?"<br>"+esc(S.req.note):"")+'</div>';
+  $("status").innerHTML=st;
+  $("games").innerHTML=GAMES.map(function(g,k){return'<button class="glass card" data-g="'+k+'"><div class="ic">'+g.i+'</div><b>'+g.n+'</b><em>'+g.t+'</em></button>'}).join("");
+  $("prizes").innerHTML=S.prizes.map(function(p){var l=LOGO[p.id]||["#555","?"],ok=S.gems>=p.price;
+    return'<button class="glass card" data-p="'+p.id+'"><div class="logo" style="background:'+l[0]+'">'+l[1]+'</div><b>'+esc(p.game)+'</b><em>'+esc(p.name)+'</em><span class="price '+(ok?"ok":"no")+'">💎 '+p.price+'</span></button>'}).join("");
+}
+
+function gameModal(k){
+  var g=GAMES[k],coin=g.k==="coin";
+  openSheet('<h3>'+g.i+' '+g.n+'</h3><div class="mut">Шанс выигрыша 30%. '+(coin?"Победа возвращает ставку ×3.":"Выплаты от ×2 до ×20.")+' Ставка от '+S.min_bet+' 🪙</div>'+
+   '<label>Ставка</label><input id="bet" type="number" inputmode="numeric" min="'+S.min_bet+'" value="'+S.min_bet+'">'+
+   '<div class="row">'+(coin?'<button class="btn" data-pick="орёл">Орёл</button><button class="btn" data-pick="решка">Решка</button>':'<button class="btn" data-pick="x">Крутить</button>')+'</div>'+
+   '<div class="res" id="res">—</div><button class="link" data-close>Закрыть</button>');
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"),function(b){b.onclick=function(){
+    act("play",{game:g.k,bet:+$("bet").value,pick:b.dataset.pick}).then(function(j){if(j)$("res").textContent=j.text})}});
+}
+
+function wheelModal(){
+  var n=S.wheel.length;
+  openSheet('<h3>🎡 Колесо удачи</h3><div style="position:relative;width:200px;height:200px;margin:14px auto"><div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:26px;z-index:2">⭐</div>'+
+   '<div id="disc" style="width:200px;height:200px;border-radius:50%;border:6px solid #fff;box-shadow:0 0 0 4px #ffd25e;background:'+discBg()+';transform:rotate('+rot+'deg)"></div></div>'+
+   '<div class="res" id="res">'+(S.free_spin?"Первая прокрутка бесплатно":"Прокрутка "+S.spin_cost+" 💎")+'</div>'+
+   '<button class="btn" id="spin" style="width:100%">Крутить</button>'+
+   '<h2 style="margin:16px 0 6px;font-size:16px">Внутри колеса (шансы)</h2><div class="odds">'+S.wheel.map(function(w){return'<div><span>'+esc(w.label)+'</span><span>'+w.pct+'%</span></div>'}).join("")+'</div>'+
+   '<button class="link" data-close>Закрыть</button>');
+  $("spin").onclick=function(){
+    if(spinning)return;spinning=true;$("spin").disabled=true;
+    act("wheel").then(function(j){
+      if(!j){spinning=false;$("spin").disabled=false;return}
+      var s=360/n,target=360-(j.idx+.5)*s;rot+=1800+((target-(rot%360))+360)%360;
+      var d=$("disc");if(d){d.style.transition="transform 3s cubic-bezier(.15,.7,.2,1)";d.style.transform="rotate("+rot+"deg)"}
+      setTimeout(function(){spinning=false;if($("res")){$("res").textContent=j.text}if($("spin"))$("spin").disabled=false},3100)});
+  };
+}
+
+function prizeModal(id){
+  var p=S.prizes.filter(function(x){return x.id===id})[0],ok=S.gems>=p.price;
+  openSheet('<h3>'+esc(p.game)+': '+esc(p.name)+'</h3><div class="mut">Цена: 💎 '+p.price+' · твой баланс: 💎 '+S.gems+'</div>'+
+   '<div class="plate '+(ok?"ok":"no")+'">'+(ok?"✅ Достаточно: "+S.gems+" из "+p.price+" 💎":"❌ Недостаточно средств: "+S.gems+" из "+p.price+" 💎")+'</div>'+
+   '<label for="nick">Твой ник или ID в игре '+esc(p.game)+'</label><input id="nick" maxlength="40" autocomplete="off">'+
+   '<button class="btn" id="send" style="width:100%" disabled>Отправить заявку</button><button class="link" data-close>Закрыть</button>');
+  var nick=$("nick"),send=$("send");
+  nick.oninput=function(){send.disabled=!(ok&&nick.value.trim().length>1)};
+  send.onclick=function(){act("claim",{prize:id,nick:nick.value}).then(function(j){if(j){closeSheet();toast(j.text)}})};
+}
+
+function shopModal(game){
+  var games=Object.keys(S.shop);game=game||games[0];
+  openSheet('<h3>🛒 Магазин донатов</h3><div class="mut">Цены в сомони. Нажми на товар и напиши админу: он договорится с тобой об оплате и выдаче. Покупка не даёт монеты, кристаллы и прокрутки.</div>'+
+   '<div class="chips">'+games.map(function(g){return'<button class="chip'+(g===game?" on":"")+'" data-sg="'+esc(g)+'">'+esc(g)+'</button>'}).join("")+'</div>'+
+   S.shop[game].map(function(it){return'<button class="item" data-si="'+it.i+'" data-sgame="'+esc(game)+'"><span>'+esc(it.name)+'</span><b class="'+(it.price===null?"ask":"")+'">'+money(it.price)+'</b></button>'}).join("")+
+   '<button class="link" data-close>Закрыть</button>');
+}
+function writeAdmin(game,i){
+  var it=S.shop[game][i];
+  if(!S.admin_user){toast("Админ ещё не настроен");return}
+  var txt=(it.price===null?"Привет! Хочу узнать цену: ":"Привет! Хочу купить: ")+game+", "+it.name+(it.price===null?"":" ("+money(it.price)+")")+". Мой ID в игре: ";
+  var url="https://t.me/"+S.admin_user+"?text="+encodeURIComponent(txt);
+  if(tg&&tg.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");
+}
+function exchModal(){
+  openSheet('<h3>💱 Обмен</h3><div class="mut">'+S.rate+' 🪙 = 1 💎. Обратно обменять нельзя.</div><label>Сколько 💎 получить</label><input id="eg" type="number" inputmode="numeric" min="1" value="1">'+
+   '<button class="btn" id="esend" style="width:100%">Обменять</button><button class="link" data-close>Закрыть</button>');
+  $("esend").onclick=function(){act("exchange",{gems:+$("eg").value}).then(function(j){if(j){closeSheet();toast(j.text)}})};
+}
+function rulesModal(){
+  openSheet('<h3>📜 Правила</h3><div class="mut" style="line-height:1.5">• Старт: 50 🪙. Монеты бесплатные, купить их нельзя.<br>• 🪙 нужны для игр. Шанс выигрыша в играх на удачу 30%.<br>• '+S.rate+' 🪙 = 1 💎. 💎 нужны для колеса и призов.<br>• Колесо: первая прокрутка дня бесплатно, потом '+S.spin_cost+' 💎, до 7 в день.<br>• Приз: заявка → 💎 замораживаются → админ выдаёт приз или отклоняет, и 💎 возвращаются.<br>• Прайм растёт от опыта и падает на 1 уровень после 30 дней без активности.<br>• Магазин донатов: смотришь цены и пишешь админу, он сам договаривается об оплате. Покупка не даёт монеты, кристаллы и прокрутки.</div><button class="link" data-close>Закрыть</button>');
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t===$("sheet")||t.closest("[data-close]"))return closeSheet();
+  var a;
+  if(!S)return;
+  if(a=t.closest("[data-sg]"))return shopModal(a.dataset.sg);
+  if(a=t.closest("[data-si]"))return writeAdmin(a.dataset.sgame,+a.dataset.si);
+  if(t.closest("[data-shop]"))return shopModal();
+  if(t.closest("[data-wheel]"))return wheelModal();
+  if(t.closest("[data-rules]"))return rulesModal();
+  if(a=t.closest("[data-g]")){var g=GAMES[a.dataset.g];return g.k?gameModal(+a.dataset.g):toast(g.n+": скоро")}
+  if(a=t.closest("[data-p]"))return prizeModal(a.dataset.p);
+});
+$("daily").onclick=function(){act("daily").then(function(j){if(j)toast(j.text)})};
+$("exch").onclick=function(){if(S)exchModal()};
+
+if(!tg||!tg.initData){$("lock").style.display="flex"}else{act("state")}
+
+(function(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var c=$("snow"),x=c.getContext("2d"),f=[],W,H;
+  function size(){W=c.width=innerWidth;H=c.height=innerHeight}size();addEventListener("resize",size);
+  for(var i=0;i<45;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.8,s:Math.random()*.7+.3,d:Math.random()*6});
+  (function loop(){x.clearRect(0,0,W,H);x.fillStyle="rgba(255,255,255,.8)";
+    f.forEach(function(p){p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,6.3);x.fill()});
+    requestAnimationFrame(loop)})();
+})();
+</script>
+</body>
+</html>
